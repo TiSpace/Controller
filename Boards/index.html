@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>µC Board Atlas</title>
+<style>
+  :root{
+    --bg:#0a0e14; --panel:#111823; --panel2:#0d131c; --line:#1f2a3a; --line2:#2a394f;
+    --text:#d6e0ee; --dim:#7d8da3; --acc:#22d3ee; --acc2:#34d399; --warn:#fbbf24; --danger:#f87171;
+    --mono:ui-monospace,"SF Mono","Cascadia Code","JetBrains Mono",Menlo,Consolas,monospace;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.5;
+    background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+    background-size:44px 44px;background-position:-1px -1px;background-attachment:fixed}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse at 50% -10%,transparent 0,var(--bg) 75%)}
+  a{color:var(--acc);text-decoration:none}
+  .wrap{position:relative;max-width:1240px;margin:0 auto;padding:0 20px 80px}
+
+  header{position:sticky;top:0;z-index:20;backdrop-filter:blur(12px);background:rgba(10,14,20,.8);border-bottom:1px solid var(--line)}
+  .bar{max-width:1240px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:16px}
+  .logo{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-weight:700;letter-spacing:.04em;color:var(--text);cursor:pointer}
+  .logo i{display:inline-grid;place-items:center;width:28px;height:28px;border:1.5px solid var(--acc);border-radius:6px;color:var(--acc);font-style:normal;font-size:13px;
+    box-shadow:0 0 14px rgba(34,211,238,.35),inset 0 0 8px rgba(34,211,238,.15)}
+  .logo small{color:var(--dim);font-weight:400}
+  .spacer{flex:1}
+  .btn{font:600 13px var(--mono);border:1px solid var(--line2);background:var(--panel);color:var(--text);padding:8px 14px;border-radius:8px;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:6px}
+  .btn:hover{border-color:var(--acc);color:var(--acc);box-shadow:0 0 14px rgba(34,211,238,.18)}
+  .btn.pri{background:linear-gradient(135deg,rgba(34,211,238,.18),rgba(52,211,153,.14));border-color:rgba(34,211,238,.5);color:var(--acc)}
+  .btn.danger:hover{border-color:var(--danger);color:var(--danger);box-shadow:none}
+
+  .hero{padding:44px 0 24px}
+  .eyebrow{font:12px var(--mono);color:var(--acc2);letter-spacing:.18em;text-transform:uppercase}
+  h1{margin:6px 0 4px;font-size:clamp(28px,4vw,44px);letter-spacing:-.02em}
+  h1 span{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--dim);margin:0}
+
+  .tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:22px 0 10px}
+  .search{flex:1 1 280px;position:relative}
+  .search input{width:100%;padding:11px 14px 11px 38px;background:var(--panel);border:1px solid var(--line2);border-radius:10px;color:var(--text);font:14px var(--mono);outline:none;transition:.15s}
+  .search input:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(34,211,238,.12)}
+  .search::before{content:"⌕";position:absolute;left:13px;top:8px;color:var(--dim);font-size:18px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{font:12px var(--mono);padding:5px 11px;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--dim);cursor:pointer;transition:.15s}
+  .chip:hover{color:var(--text);border-color:var(--dim)}
+  .chip.on{color:#04141a;background:var(--acc);border-color:var(--acc);font-weight:700}
+  .count{font:12px var(--mono);color:var(--dim);margin:6px 0 16px}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+  .card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;transition:.2s;display:flex;flex-direction:column}
+  .card:hover{transform:translateY(-3px);border-color:rgba(34,211,238,.55);box-shadow:0 12px 34px rgba(0,0,0,.45),0 0 24px rgba(34,211,238,.12)}
+  .thumb{aspect-ratio:4/3;background:#fff;display:grid;place-items:center;overflow:hidden;border-bottom:1px solid var(--line)}
+  .thumb img{width:100%;height:100%;object-fit:contain}
+  .card .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .card h3{margin:0;font-size:17px}
+  .chipname{font:12px var(--mono);color:var(--acc2)}
+  .tags{display:flex;flex-wrap:wrap;gap:6px}
+  .tag{font:11px var(--mono);padding:2px 8px;border-radius:5px;background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.22);color:var(--acc)}
+  .badge{position:absolute;top:10px;right:10px;font:10px var(--mono);letter-spacing:.08em;padding:3px 8px;border-radius:5px;background:rgba(251,191,36,.15);border:1px solid rgba(251,191,36,.5);color:var(--warn)}
+  .card .idx{position:absolute;top:10px;left:10px;font:11px var(--mono);color:#334;background:rgba(255,255,255,.8);padding:1px 7px;border-radius:4px}
+  .empty{padding:60px 0;text-align:center;color:var(--dim);font-family:var(--mono)}
+  .missing{display:grid;place-items:center;width:100%;height:100%;min-height:90px;background:var(--panel2);color:var(--dim);font:12px var(--mono);text-align:center;padding:10px}
+
+  /* Detail */
+  .crumbs{font:13px var(--mono);color:var(--dim);margin:28px 0 18px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .crumbs a{color:var(--dim)} .crumbs a:hover{color:var(--acc)}
+  .dhead{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin-bottom:8px}
+  .dhead h1{margin:0}
+  .actions{display:flex;gap:8px;flex-wrap:wrap}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:22px}
+  .panel h2{margin:0 0 14px;font:700 13px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--acc2);display:flex;align-items:center;gap:10px}
+  .panel h2::after{content:"";flex:1;height:1px;background:var(--line)}
+  .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+  .fig{margin:0;background:var(--panel2);border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:zoom-in;transition:.15s}
+  .fig:hover{border-color:var(--acc)}
+  .fig .im{background:#fff;display:grid;place-items:center;min-height:120px}
+  .fig img{width:100%;display:block;max-height:420px;object-fit:contain}
+  .fig figcaption{padding:9px 12px;font:12px var(--mono);color:var(--dim)}
+  .links{display:flex;flex-wrap:wrap;gap:10px}
+  .notes{white-space:pre-wrap;color:var(--text);margin:0}
+  .tbl-tools{display:flex;gap:12px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+  .tbl-tools input{padding:8px 12px;background:var(--panel2);border:1px solid var(--line2);border-radius:8px;color:var(--text);font:13px var(--mono);outline:none;min-width:240px}
+  .tbl-tools input:focus{border-color:var(--acc)}
+  .tbl-tools span{font:12px var(--mono);color:var(--dim)}
+  .tscroll{overflow:auto;max-height:640px;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font:12.5px var(--mono)}
+  th{position:sticky;top:0;background:#16212f;color:var(--acc);text-align:left;padding:9px 12px;border-bottom:1px solid var(--line2);white-space:nowrap}
+  td{padding:7px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  tbody tr:nth-child(even){background:rgba(255,255,255,.02)}
+  tbody tr:hover{background:rgba(34,211,238,.07)}
+  td:first-child{color:var(--acc2);white-space:nowrap}
+  mark{background:rgba(251,191,36,.3);color:inherit;border-radius:2px}
+
+  /* Lightbox */
+  #lb{position:fixed;inset:0;background:rgba(4,7,11,.92);display:none;z-index:50;padding:30px;cursor:zoom-out;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+  #lb.on{display:flex}
+  #lb img{max-width:100%;max-height:calc(100% - 40px);background:#fff;border-radius:8px}
+  #lb p{margin:0;font:13px var(--mono);color:var(--dim)}
+
+  /* Dialog */
+  dialog{background:var(--panel);color:var(--text);border:1px solid var(--line2);border-radius:16px;padding:0;width:min(640px,94vw);box-shadow:0 30px 80px rgba(0,0,0,.7)}
+  dialog::backdrop{background:rgba(4,7,11,.75);backdrop-filter:blur(3px)}
+  dialog form{padding:24px;display:grid;gap:14px}
+  dialog h2{margin:0;font-size:20px}
+  label{display:grid;gap:5px;font:12px var(--mono);color:var(--dim)}
+  label b{color:var(--acc2);font-weight:600}
+  input[type=text],textarea{background:var(--panel2);border:1px solid var(--line2);border-radius:8px;color:var(--text);padding:9px 12px;font:13px var(--mono);outline:none;width:100%}
+  input[type=text]:focus,textarea:focus{border-color:var(--acc)}
+  textarea{resize:vertical;min-height:70px}
+  .hint{font:11px var(--mono);color:var(--dim)}
+  .row{display:flex;gap:10px;justify-content:flex-end}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(30px);opacity:0;background:var(--panel);border:1px solid var(--acc);color:var(--acc);padding:10px 18px;border-radius:10px;font:13px var(--mono);transition:.25s;z-index:60;pointer-events:none}
+  .toast.on{opacity:1;transform:translateX(-50%)}
+  footer{margin-top:60px;text-align:center;font:12px var(--mono);color:var(--dim)}
+  @media(max-width:520px){.gallery{grid-template-columns:1fr}.logo small{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="logo" onclick="location.hash=''"><i>µC</i><span>BOARD&nbsp;ATLAS</span></div>
+    <div class="spacer"></div>
+    <button class="btn pri" id="addBtn">+ Eintrag</button>
+  </div>
+</header>
+
+<div class="wrap" id="app"></div>
+
+<div id="lb"><img alt=""><p></p></div>
+
+<dialog id="dlg">
+  <form method="dialog" id="addForm">
+    <h2>Neuen Eintrag anlegen</h2>
+    <p class="hint">Wird direkt in <b>boards.js</b> gespeichert. Beim ersten Mal die Datei <b>boards.js</b> im Projektordner auswählen und Schreibzugriff erlauben (Chrome/Edge).</p>
+    <label><b>Name *</b><input type="text" name="name" required placeholder="z. B. Raspberry Pi Pico"></label>
+    <label>Chip / Controller<input type="text" name="chip" placeholder="z. B. RP2040"></label>
+    <label>Tags (kommagetrennt)<input type="text" name="tags" placeholder="ARM, RP2040, Pico"></label>
+    <label>Bilder – je Zeile: Pfad | Titel
+      <textarea name="images" placeholder="./pic/pinout_pico.png | Pinout&#10;./pic/schematic_pico.png | Schaltplan"></textarea></label>
+    <label>Links – je Zeile: URL | Beschriftung
+      <textarea name="links" placeholder="https://datasheets.raspberrypi.com/ | Datenblätter"></textarea></label>
+    <label>Hinweise<textarea name="notes" placeholder="Arduino-Board-Auswahl, Besonderheiten …"></textarea></label>
+    <div class="row">
+      <button type="button" class="btn" id="cancelBtn">Abbrechen</button>
+      <button type="submit" class="btn pri" value="ok">Speichern</button>
+    </div>
+  </form>
+</dialog>
+<div class="toast" id="toast"></div>
+
+<script src="boards.js"></script>
+<script>
+(() => {
+  const LS = "uc-boards-local";
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const getLocal = () => { try { return JSON.parse(localStorage.getItem(LS) || "[]"); } catch { return []; } };
+  const setLocal = v => { try { localStorage.setItem(LS, JSON.stringify(v)); } catch { toast("Speichern im Browser nicht möglich"); } };
+  /* ---------- Speichern direkt in boards.js (File System Access API) ---------- */
+  const idb = () => new Promise((res, rej) => {
+    const r = indexedDB.open("uc-boards-handles", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("h");
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+  const idbGet = async k => { const db = await idb(); return new Promise((res, rej) => { const q = db.transaction("h").objectStore("h").get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); };
+  const idbSet = async (k, v) => { const db = await idb(); return new Promise((res, rej) => { const q = db.transaction("h", "readwrite").objectStore("h").put(v, k); q.onsuccess = () => res(); q.onerror = () => rej(q.error); }); };
+  const abort = () => new DOMException("Abgebrochen", "AbortError");
+
+  async function getHandle(forcePick) {
+    if (!window.showOpenFilePicker) { const e = new Error("unsupported"); e.code = "unsupported"; throw e; }
+    let h = null;
+    if (!forcePick) { try { h = await idbGet("boards"); } catch {} }
+    if (h) {
+      try {
+        const o = { mode: "readwrite" };
+        if ((await h.queryPermission(o)) !== "granted" && (await h.requestPermission(o)) !== "granted") h = null;
+      } catch { h = null; }
+    }
+    if (!h) {
+      [h] = await window.showOpenFilePicker({ multiple: false, types: [{ description: "boards.js", accept: { "text/javascript": [".js"] } }] });
+      if (h.name.toLowerCase() !== "boards.js" && !confirm(`Die gewählte Datei heißt „${h.name}“, nicht „boards.js“. Trotzdem verwenden?`)) throw abort();
+      if ((await h.requestPermission({ mode: "readwrite" })) !== "granted") throw new Error("Schreibzugriff verweigert");
+      try { await idbSet("boards", h); } catch {}
+    }
+    return h;
+  }
+
+  // Hängt den Eintrag am Ende der Liste in boards.js an (Rest der Datei bleibt unverändert).
+  async function appendToBoardsFile(entry, retry) {
+    const h = await getHandle(retry);
+    let text;
+    try { text = await (await h.getFile()).text(); }
+    catch (e) { if (!retry) return appendToBoardsFile(entry, true); throw e; }
+    const end = text.lastIndexOf("];");
+    if (end < 0 || !/window\.BOARDS\s*=/.test(text)) throw new Error("boards.js hat nicht das erwartete Format (window.BOARDS = [ … ];)");
+    const head = text.slice(0, end).replace(/\s+$/, "");
+    const sep = /[\[,]$/.test(head) ? "\n\n  " : ",\n\n  ";
+    const code = JSON.stringify(entry, null, 2).split("\n").map(l => "  " + l).join("\n").trimStart();
+    const w = await h.createWritable();
+    try { await w.write(head + sep + code + "\n\n" + text.slice(end)); await w.close(); }
+    catch (e) { try { await w.abort(); } catch {} throw e; }
+  }
+
+  // Speichert in boards.js; ohne Browser-Unterstützung wird der Code zum manuellen Einfügen angezeigt.
+  async function saveEntry(entry) {
+    try {
+      await appendToBoardsFile(entry);
+      (window.BOARDS = window.BOARDS || []).push(entry);
+      toast("In boards.js gespeichert");
+      return true;
+    } catch (err) {
+      if (err && err.name === "AbortError") { toast("Abgebrochen – nichts gespeichert"); return false; }
+      if (err && err.code === "unsupported") {
+        (window.BOARDS = window.BOARDS || []).push(entry);
+        prompt("Dieser Browser kann nicht direkt in boards.js schreiben (nur Chrome/Edge). Code kopieren und in boards.js einfügen – ohne das geht der Eintrag beim Neuladen verloren:", JSON.stringify(entry, null, 2) + ",");
+        return true;
+      }
+      toast("Speichern fehlgeschlagen: " + (err && err.message || err));
+      return false;
+    }
+  }
+
+  const all = () => [...(window.BOARDS || []), ...getLocal().map(b => ({ ...b, _local: true }))];
+  const preview = b => b.preview || (b.images && b.images[0] && b.images[0].src) || "";
+  const state = { q: "", tag: null };
+
+  function toast(msg) {
+    const t = $("#toast"); t.textContent = msg; t.classList.add("on");
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("on"), 2200);
+  }
+  const img = (src, alt) => src
+    ? `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy">`
+    : `<div class="missing">kein Bild</div>`;
+
+  // Bildfehler (Datei fehlt) -> Platzhalter
+  document.addEventListener("error", e => {
+    const el = e.target;
+    if (el.tagName === "IMG" && !el.closest("#lb")) {
+      const d = document.createElement("div");
+      d.className = "missing"; d.textContent = "Bild nicht gefunden:\n" + el.getAttribute("src");
+      el.replaceWith(d);
+    }
+  }, true);
+
+  /* ---------- Übersicht ---------- */
+  function renderList() {
+    const boards = all();
+    const tags = [...new Set(boards.flatMap(b => b.tags || []))].sort((a, b) => a.localeCompare(b));
+    $("#app").innerHTML = `
+      <section class="hero">
+        <div class="eyebrow">// Mikrocontroller-Referenz</div>
+        <h1>µC <span>Board Atlas</span></h1>
+        <p class="sub">Pinouts, Schaltpläne und Datenblatt-Links auf einen Blick.</p>
+      </section>
+      <div class="tools">
+        <div class="search"><input id="q" type="search" placeholder="Suchen nach Name, Chip, Tag …" value="${esc(state.q)}" autocomplete="off"></div>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="count" id="count"></div>
+      <div class="grid" id="grid"></div>
+      <footer>Einträge ergänzen: oben „+ Eintrag“ (speichert direkt in <b>boards.js</b>) oder die Datei von Hand bearbeiten.</footer>`;
+    const chips = $("#chips");
+    chips.innerHTML = ["Alle", ...tags].map(t =>
+      `<button class="chip ${(t === "Alle" && !state.tag) || t === state.tag ? "on" : ""}" data-tag="${esc(t)}">${esc(t)}</button>`).join("");
+    chips.onclick = e => {
+      const c = e.target.closest(".chip"); if (!c) return;
+      state.tag = c.dataset.tag === "Alle" ? null : c.dataset.tag;
+      chips.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", (x.dataset.tag === "Alle" && !state.tag) || x.dataset.tag === state.tag));
+      fillGrid();
+    };
+    $("#q").oninput = e => { state.q = e.target.value; fillGrid(); };
+    fillGrid();
+  }
+
+  function fillGrid() {
+    const q = state.q.trim().toLowerCase();
+    const list = all().filter(b => {
+      if (state.tag && !(b.tags || []).includes(state.tag)) return false;
+      if (!q) return true;
+      return [b.name, b.chip, b.notes, ...(b.tags || [])].join(" ").toLowerCase().includes(q);
+    });
+    $("#count").textContent = `${list.length} von ${all().length} Boards`;
+    $("#grid").innerHTML = list.length ? list.map((b, i) => `
+      <article class="card" data-id="${esc(b.id)}">
+        <span class="idx">${String(all().indexOf(b) + 1).padStart(2, "0")}</span>
+        ${b._local ? '<span class="badge">LOKAL</span>' : ""}
+        <div class="thumb">${img(preview(b), b.name)}</div>
+        <div class="body">
+          <h3>${esc(b.name)}</h3>
+          ${b.chip ? `<div class="chipname">${esc(b.chip)}</div>` : ""}
+          <div class="tags">${(b.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>
+        </div>
+      </article>`).join("") : `<div class="empty">// keine Treffer</div>`;
+    $("#grid").onclick = e => {
+      const c = e.target.closest(".card"); if (c) location.hash = "#/" + c.dataset.id;
+    };
+  }
+
+  /* ---------- Detail ---------- */
+  function renderDetail(id) {
+    const b = all().find(x => x.id === id);
+    if (!b) { location.hash = ""; return; }
+    document.title = b.name + " – µC Board Atlas";
+    const imgs = b.images || [], links = b.links || [], tables = b.tables || [];
+    $("#app").innerHTML = `
+      <div class="crumbs"><a href="#">Übersicht</a> <span>/</span> <span>${esc(b.name)}</span></div>
+      <div class="dhead">
+        <div>
+          <div class="eyebrow">${esc(b.chip || "Board")}</div>
+          <h1>${esc(b.name)}</h1>
+          <div class="tags" style="margin-top:8px">${(b.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>
+        </div>
+        <div class="actions">
+          ${b._local ? `<button class="btn pri" id="exp">In boards.js speichern</button><button class="btn danger" id="del">Löschen</button>` : ""}
+          <a class="btn" href="#">← Übersicht</a>
+        </div>
+      </div>
+      ${b.notes ? `<div class="panel"><h2>Hinweise</h2><p class="notes">${esc(b.notes)}</p></div>` : ""}
+      ${imgs.length ? `<div class="panel"><h2>Pinout &amp; Schaltpläne</h2><div class="gallery">${imgs.map(i => `
+        <figure class="fig" data-src="${esc(i.src)}" data-title="${esc(i.title || "")}">
+          <div class="im">${img(i.src, i.title)}</div><figcaption>${esc(i.title || "")}</figcaption></figure>`).join("")}</div></div>` : ""}
+      ${tables.map((t, k) => `
+        <div class="panel"><h2>${esc(t.title || "Tabelle")}</h2>
+          ${t.intro ? `<p class="sub" style="margin:-4px 0 12px">${esc(t.intro)}</p>` : ""}
+          ${t.rows.length > 8 ? `<div class="tbl-tools"><input type="search" placeholder="Tabelle filtern …" data-t="${k}"><span id="tc${k}"></span></div>` : ""}
+          <div class="tscroll"><table data-t="${k}"><thead><tr>${t.columns.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead>
+          <tbody>${t.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`).join("")}
+      ${links.length ? `<div class="panel"><h2>Links</h2><div class="links">${links.map(l =>
+        `<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label || l.url)} ↗</a>`).join("")}</div></div>` : ""}`;
+    window.scrollTo(0, 0);
+
+    document.querySelectorAll(".fig").forEach(f => f.onclick = () => openLb(f.dataset.src, f.dataset.title));
+    document.querySelectorAll(".tbl-tools input").forEach(inp => {
+      const t = document.querySelector(`table[data-t="${inp.dataset.t}"]`);
+      const rows = [...t.tBodies[0].rows], cnt = $("#tc" + inp.dataset.t);
+      const run = () => {
+        const q = inp.value.trim().toLowerCase(); let n = 0;
+        rows.forEach(r => { const hit = !q || r.textContent.toLowerCase().includes(q); r.hidden = !hit; if (hit) n++; });
+        cnt.textContent = `${n} / ${rows.length} Zeilen`;
+      };
+      inp.oninput = run; run();
+    });
+    if (b._local) {
+      $("#del").onclick = () => {
+        if (!confirm(`„${b.name}“ wirklich löschen?`)) return;
+        setLocal(getLocal().filter(x => x.id !== b.id)); location.hash = ""; toast("Eintrag gelöscht");
+      };
+      $("#exp").onclick = async () => {
+        const { _local, ...clean } = b;
+        if (await saveEntry(clean)) {
+          setLocal(getLocal().filter(x => x.id !== b.id));
+          route();
+        }
+      };
+    }
+  }
+
+  /* ---------- Lightbox ---------- */
+  function openLb(src, title) {
+    const lb = $("#lb"); lb.querySelector("img").src = src; lb.querySelector("p").textContent = title; lb.classList.add("on");
+  }
+  $("#lb").onclick = () => $("#lb").classList.remove("on");
+  document.addEventListener("keydown", e => { if (e.key === "Escape") $("#lb").classList.remove("on"); });
+
+  /* ---------- Eintrag hinzufügen ---------- */
+  const dlg = $("#dlg"), form = $("#addForm");
+  $("#addBtn").onclick = () => { form.reset(); dlg.showModal(); };
+  $("#cancelBtn").onclick = () => dlg.close();
+  const lines = s => s.split("\n").map(l => l.trim()).filter(Boolean).map(l => l.split("|").map(p => p.trim()));
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const f = new FormData(form);
+    const name = (f.get("name") || "").trim(); if (!name) return;
+    let id = name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "board";
+    const ids = new Set(all().map(b => b.id)); let n = id, i = 2; while (ids.has(n)) n = id + "-" + i++; id = n;
+    const entry = { id, name };
+    const chip = (f.get("chip") || "").trim(), notes = (f.get("notes") || "").trim();
+    if (chip) entry.chip = chip;
+    entry.tags = (f.get("tags") || "").split(",").map(t => t.trim()).filter(Boolean);
+    if (notes) entry.notes = notes;
+    entry.images = lines(f.get("images") || "").map(([src, title]) => ({ src, title: title || "" }));
+    entry.links = lines(f.get("links") || "").map(([url, label]) => ({ label: label || url, url }));
+    if (await saveEntry(entry)) { dlg.close(); location.hash = "#/" + id; }
+  });
+
+  /* ---------- Routing ---------- */
+  function route() {
+    const m = location.hash.match(/^#\/(.+)$/);
+    if (m) renderDetail(decodeURIComponent(m[1]));
+    else { document.title = "µC Board Atlas"; renderList(); window.scrollTo(0, 0); }
+  }
+  window.addEventListener("hashchange", route);
+  route();
+})();
+</script>
+</body>
+</html>
